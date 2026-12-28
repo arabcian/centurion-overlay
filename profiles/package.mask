@@ -1,0 +1,21 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+# This overlay is meant to be used with a priority below ::gentoo (see
+# README.md), so that nothing here replaces a package from ::gentoo by
+# accident. The dependencies of sys-power/centurion are the exception:
+# hiding their ::gentoo versions makes Portage always take them from here.
+#
+# Only list packages that are dependencies of sys-power/centurion AND that
+# this overlay provides.
+
+# ::gentoo only has 0.1.5, centurion needs >=0.1.9.
+app-admin/ryzen_smu::gentoo
+
+# Not in ::gentoo as of 2026-12-28. Listed so that the copy in this overlay
+# keeps precedence should they be added there.
+app-misc/brightnessctl::gentoo
+games-util/mangohud::gentoo
+gui-apps/wlr-randr::gentoo
+sys-kernel/zenergy::gentoo
+sys-kernel/zenpower5::gentoo

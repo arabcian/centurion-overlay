@@ -1,0 +1,6 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+# Only for arm64, same as for the wine-* packages in ::gentoo.
+app-emulation/wine-cachyos arm64ec
+app-emulation/wine-ge arm64ec
