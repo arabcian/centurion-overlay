@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>51883378+arabcian@users.noreply.github.com</email>
+		<name>arabcian</name>
+	</maintainer>
+	<use>
+		<flag name="pipewire">Build for <pkg>media-video/pipewire</pkg> instead of a <pkg>media-libs/libpulse</pkg> server</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">Audio4Linux/JDSP4Linux</remote-id>
+	</upstream>
+</pkgmetadata>
