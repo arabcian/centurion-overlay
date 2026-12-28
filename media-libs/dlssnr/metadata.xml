@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>51883378+arabcian@users.noreply.github.com</email>
+		<name>arabcian</name>
+	</maintainer>
+	<use>
+		<flag name="multilib">Build the layer for 32-bit games as well</flag>
+		<flag name="wine">Pull in <pkg>virtual/wine</pkg> to run the helper without Proton</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">bmitch87/DLSS5VKLayer</remote-id>
+	</upstream>
+</pkgmetadata>
