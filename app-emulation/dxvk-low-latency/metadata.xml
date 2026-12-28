@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>51883378+arabcian@users.noreply.github.com</email>
+		<name>arabcian</name>
+	</maintainer>
+	<use>
+		<flag name="crossdev-mingw">Use <pkg>sys-devel/crossdev</pkg> for the toolchain rather than <pkg>dev-util/mingw64-toolchain</pkg> (requires manual setup and is mostly unsupported, make sure to understand the implications)</flag>
+		<flag name="d3d8">Build D3D8 support (d3d8.dll), requires d3d9</flag>
+		<flag name="d3d9">Build D3D9 support (d3d9.dll)</flag>
+		<flag name="d3d10">Build D3D10 support (d3d10core.dll), requires d3d11</flag>
+		<flag name="d3d11">Build D3D11 support (d3d11.dll), requires dxgi</flag>
+		<flag name="dxgi">Build DXGI support (dxgi.dll)</flag>
+		<flag name="strip">Permit stripping installed files</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">netborg-afps/dxvk-low-latency</remote-id>
+	</upstream>
+</pkgmetadata>
