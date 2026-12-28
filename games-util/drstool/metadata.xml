@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>51883378+arabcian@users.noreply.github.com</email>
+		<name>arabcian</name>
+	</maintainer>
+	<use>
+		<flag name="flip-meter">Build vk_flip_meter, a Vulkan layer for frame pacing and frame rate limiting</flag>
+		<flag name="lutris-tune">Install lutris-game-tune, which tunes the system while a game runs</flag>
+		<flag name="pgo">Build the layer in two passes with profile-guided optimization, see the messages after the installation (any local user can write the profiles)</flag>
+		<flag name="polkit">Run lutris-game-tune through <pkg>sys-auth/polkit</pkg> instead of a setuid root wrapper</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">arabcian/DRSTool</remote-id>
+	</upstream>
+</pkgmetadata>
