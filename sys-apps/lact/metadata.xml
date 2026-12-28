@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>51883378+arabcian@users.noreply.github.com</email>
+		<name>arabcian</name>
+	</maintainer>
+	<use>
+		<flag name="gui">Build the graphical user interface</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">ilya-zlobintsev/LACT</remote-id>
+	</upstream>
+</pkgmetadata>
