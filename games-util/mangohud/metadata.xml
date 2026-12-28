@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>51883378+arabcian@users.noreply.github.com</email>
+		<name>arabcian</name>
+	</maintainer>
+	<use>
+		<flag name="mangoapp">Build mangoapp, the overlay window used with gamescope</flag>
+		<flag name="mangohudctl">Build mangohudctl, which controls a running MangoHud</flag>
+		<flag name="mangoplot">Install mangoplot, which draws graphs from MangoHud's benchmark logs</flag>
+		<flag name="xnvctrl">Read the GPU data through XNVCtrl, for older NVIDIA cards</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">flightlessmango/MangoHud</remote-id>
+	</upstream>
+</pkgmetadata>
