@@ -149,11 +149,11 @@ src_prepare() {
 		# its Windows half needs these, and does not search /usr/include
 		mkdir "${WORKDIR}"/vr-include || die
 		ln -s "${ESYSROOT}"/usr/include/{vulkan,vk_video} "${WORKDIR}"/vr-include/ || die
-		# Wine's makedep, unlike Proton's, takes only one library here;
-		# src_install adds the other name
+		# Wine's makedep, unlike Proton's, only installs a library that has
+		# the generic name; src_install adds the other one
 		sed -i \
 			-e "s|^EXTRADEFS = .*|& -idirafter ${WORKDIR}/vr-include|" \
-			-e '/^x86_64_UNIXLIB /s/ vrclient\.so$//' \
+			-e '/^x86_64_UNIXLIB /d' \
 			dlls/vrclient_x64/Makefile.in || die
 	fi
 
@@ -323,8 +323,8 @@ src_install() {
 	insinto "${f}"/share/fonts
 	doins -r "${WORKDIR}"/fonts/.
 	if use vr; then
-		# the name that 32-bit programs look for
-		dosym vrclient_x64.so "${wlib}"/wine/x86_64-unix/vrclient.so
+		# the name that 64-bit programs look for
+		dosym vrclient.so "${wlib}"/wine/x86_64-unix/vrclient_x64.so
 		insinto "${f}"/share/openxr
 		doins "${PROTON_S}"/wineopenxr/wineopenxr64.json
 	fi
