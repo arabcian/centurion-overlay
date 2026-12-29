@@ -44,7 +44,7 @@ decides between *equal* versions, because a higher version always wins. So two s
 
    | Package | `::gentoo` |
    | --- | --- |
-   | `app-admin/ryzen_smu` | too old (0.1.5, Centurion needs 0.1.9) |
+   | `app-admin/ryzen_smu` | too old (0.1.5, Centurion needs 0.1.9); here from [arabcian/ryzen_smu](https://github.com/arabcian/ryzen_smu) |
    | `app-misc/brightnessctl` | missing |
    | `games-util/mangohud` | missing |
    | `gui-apps/wlr-randr` | missing |
