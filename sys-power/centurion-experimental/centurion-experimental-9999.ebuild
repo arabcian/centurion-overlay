@@ -40,7 +40,7 @@ DEPEND="
 	)
 "
 # Optional tools from the Gentoo repository are USE flags; the program finds them at
-# runtime and works without them. The ones that only this overlay carries (zenpower5,
+# runtime and works without them. Tools that only other overlays carry (zenpower3,
 # zenergy, wlr-randr, brightnessctl, MangoHud) are used when installed: see pkg_postinst.
 # Same files, helpers and polkit actions as sys-power/centurion: one replaces the other.
 RDEPEND="
@@ -213,7 +213,8 @@ src_compile() {
 		einfo "PGO training run (offscreen, every tab) ..."
 		env QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR="${rt}/run" HOME="${rt}/home" \
 			XDG_CONFIG_HOME="${rt}/home/.config" XDG_CACHE_HOME="${rt}/home/.cache" \
-			XDG_DATA_HOME="${rt}/home/.local/share" CENTURION_PGO_TRAIN=5 \
+			XDG_DATA_HOME="${rt}/home/.local/share" \
+			XDG_STATE_HOME="${rt}/home/.local/state" CENTURION_PGO_TRAIN=5 \
 			timeout 180 "${WORKDIR}/${P}_pgo"/centurion >/dev/null 2>&1 \
 			|| ewarn "PGO training run exited with status $?"
 
@@ -237,7 +238,10 @@ src_test() {
 			local -x VK_DRIVER_FILES="${VK_DRIVER_FILES:+${VK_DRIVER_FILES}:}${icd}"
 		done
 	fi
-	cargo_src_test
+	# In a folder of their own and without LTO: fat LTO for every test program
+	# takes longer than the package itself.
+	CARGO_TARGET_DIR="${S}/target/tests" CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
+		cargo_src_test
 	# The GUI tests create a QApplication.
 	local -x QT_QPA_PLATFORM=offscreen
 	cmake_src_test
@@ -261,7 +265,7 @@ src_install() {
 	dobin "${r}"/{nvcurve,centurion-gamemode,centurion-intel-uv,centurion-autotune,centurion-calibrate,centurion-display,centurion-export,centurion-cooltest,centurion-gpustress,centurion-cpustress}
 	use netguard && dobin "${r}"/centurion-netguard
 	_centurion_subst packaging/centurion-safe-mode "${T}"/centurion-safe-mode
-	dobin "${T}"/centurion-safe-mode
+	dobin "${T}"/centurion-safe-mode packaging/centurion-purge
 	# Hardware report: the script and the monitor it starts stay side by side.
 	exeinto /usr/libexec/centurion/collect
 	doexe lpm-collect.sh centurion-monitor.py
@@ -310,7 +314,7 @@ src_install() {
 
 	keepdir /etc/nvcurve/profiles
 
-	dodoc README.md NOTICE DISCLAIMER.md docs/{HANDBOOK,TECHNICAL,AUTOTUNE,AUTOTUNE_ESTIMATES,HEALTH_CENTER_FEATURES,HEALTH_DIAGNOSTICS,RYZEN_TRIALS}.md
+	dodoc README.md NOTICE DISCLAIMER.md docs/{HANDBOOK,TUTORIAL,TUTORIAL_TR,TECHNICAL,AUTOTUNE,AUTOTUNE_ESTIMATES,HEALTH_CENTER_FEATURES,HEALTH_DIAGNOSTICS,RYZEN_TRIALS}.md
 }
 
 pkg_prerm() {
@@ -318,7 +322,14 @@ pkg_prerm() {
 	# still there (same as uninstall.sh and the Arch/Fedora packages).
 	if [[ -z ${REPLACED_BY_VERSION} && -z ${ROOT} ]]; then
 		printf '%s' '{"op":"restore"}' \
-			| "${EPREFIX}"/usr/libexec/centurion/tune-helper >/dev/null 2>&1
+			| "${EPREFIX}"/usr/libexec/centurion/tune-helper >/dev/null 2>&1 \
+			|| ewarn "tune restore failed; some knobs may stay changed until reboot"
+		# Health > Misc settings have a record of their own.
+		if [[ -e ${EPREFIX}/var/lib/centurion/testing-changes.json ]]; then
+			printf '%s' '{"op":"testing_restore","all":true}' \
+				| "${EPREFIX}"/usr/libexec/centurion/tune-helper >/dev/null 2>&1 \
+				|| ewarn "Misc restore failed; some settings may stay changed until reboot"
+		fi
 	fi
 }
 
@@ -354,15 +365,26 @@ pkg_postinst() {
 	elog "  memory leak (HC23), power limit (HC10) and audio dropout (HC34) checks supplied;"
 	elog "  disable it in the desktop's autostart settings."
 
-	optfeature "sound effects on the keyboard (parec)" media-libs/libpulse
-	# Not in the Gentoo repository, but in this overlay.
-	optfeature "extra AMD CPU sensors" sys-kernel/zenpower5 sys-kernel/zenergy
-	optfeature "Scenes → refresh rate on wlroots compositors" gui-apps/wlr-randr
-	optfeature "Scenes → screen brightness without logind" app-misc/brightnessctl
-	optfeature "the active scene / power profile in games" games-util/mangohud
+	optfeature "sound effects on the keyboard without USE=screencast or with PulseAudio (parec)" media-libs/libpulse
+	# Not in the Gentoo repository: used when installed from another overlay (e.g. ::guru).
+	optfeature "extra AMD CPU sensors (overlays, e.g. ::guru)" sys-kernel/zenpower3 sys-kernel/zenergy
+	optfeature "Scenes → refresh rate on wlroots compositors (::guru)" gui-apps/wlr-randr
+	optfeature "Scenes → screen brightness without logind (::guru)" app-misc/brightnessctl
+	optfeature "the active scene / power profile in games (::guru)" games-util/mangohud
 }
 
 pkg_postrm() {
 	xdg_pkg_postrm
 	udev_reload
+
+	if [[ -z ${REPLACED_BY_VERSION} ]]; then
+		elog "Removed. Left in place (delete by hand; centurion-purge, run before the removal, lets you choose):"
+		elog "  /etc/centurion, /etc/nvcurve   presets, boot profiles, network guard rules, GPU curves"
+		elog "  /var/lib/centurion             BIOS memory-timing backups (AodSetupRpl-*: keep these), calibration,"
+		elog "                                 boot history, kernel logs of crashes, data used per program and day"
+		elog "  /var/log/centurion             write log, network guard and connection logs"
+		elog "  /var/cache/centurion           probed values"
+		elog "  per user: ~/.config/centurion, ~/.config/ryzen-curve-optimizer, ~/.local/state/centurion,"
+		elog "            ~/.local/share/centurion, ~/.cache/centurion (settings, Health, process and game history)"
+	fi
 }
