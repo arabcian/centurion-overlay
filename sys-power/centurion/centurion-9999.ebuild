@@ -10,15 +10,27 @@ RUST_MIN_VER="1.89.0"
 LLVM_COMPAT=( {20..23} )
 LLVM_OPTIONAL=1
 
-inherit cargo cmake flag-o-matic git-r3 linux-info llvm-r2 optfeature systemd toolchain-funcs udev xdg
+inherit cargo cmake flag-o-matic linux-info llvm-r2 optfeature systemd toolchain-funcs udev xdg
 
 DESCRIPTION="Power profile, firmware and CPU/GPU curve tuning for Lenovo Legion laptops"
 HOMEPAGE="https://github.com/arabcian/centurion"
-EGIT_REPO_URI="https://github.com/arabcian/centurion.git"
+
+if [[ ${PV} == *9999* ]]; then
+	inherit git-r3
+	EGIT_REPO_URI="https://github.com/arabcian/centurion.git"
+	# Follows with each release; sys-power/centurion-dev builds the dev branch.
+	EGIT_BRANCH="stable"
+else
+	# The release files still carry the earlier name. The crates are in the tarball (vendor/).
+	MY_P="centurion-experimental-${PV}"
+	SRC_URI="https://github.com/arabcian/centurion/releases/download/v${PV}/${MY_P}.tar.xz"
+	S="${WORKDIR}/${MY_P}"
+	KEYWORDS="~amd64"
+fi
 
 LICENSE="GPL-3+"
 # Dependent crate licenses
-LICENSE+=" Apache-2.0 MIT Unicode-3.0"
+LICENSE+=" Apache-2.0 CC0-1.0 ISC MIT Unicode-3.0"
 # Bundled heading fonts
 LICENSE+=" OFL-1.1"
 SLOT="0"
@@ -117,10 +129,14 @@ pkg_setup() {
 }
 
 src_unpack() {
-	git-r3_src_unpack
-	pushd "${S}" > /dev/null || die
-	cargo_live_src_unpack
-	popd > /dev/null || die
+	if [[ ${PV} == *9999* ]]; then
+		git-r3_src_unpack
+		pushd "${S}" > /dev/null || die
+		cargo_live_src_unpack
+		popd > /dev/null || die
+	else
+		cargo_src_unpack
+	fi
 }
 
 src_prepare() {
