@@ -23,13 +23,28 @@ Then:
 ```sh
 emaint sync -r centurion
 echo '*/*::centurion ~amd64' >> /etc/portage/package.accept_keywords/centurion
-# live ebuilds (version 9999) have no keywords:
-echo '=sys-power/centurion-9999::centurion **' >> /etc/portage/package.accept_keywords/centurion
 emerge --ask sys-power/centurion
 ```
 
-`sys-power/centurion-experimental` follows the `experimental` branch instead. Some packages, such as
-`media-gfx/vk-hdr-layer`, also need `~amd64` versions of packages from `::gentoo`. Portage names them.
+This installs the latest release. Two live ebuilds build from git instead; they have no keywords, so they need `**`:
+
+| Ebuild | Branch |
+| --- | --- |
+| `=sys-power/centurion-9999` | `stable`, follows with each release |
+| `=sys-power/centurion-dev-9999` | `dev`, where the work happens; replaces `sys-power/centurion` |
+
+```sh
+echo '=sys-power/centurion-dev-9999::centurion **' >> /etc/portage/package.accept_keywords/centurion
+emerge --ask sys-power/centurion-dev
+```
+
+`sys-power/centurion-dev` was called `sys-power/centurion-experimental` before. Portage renames an installed one by
+itself ([`profiles/updates`](profiles/updates)); change the old name in `package.accept_keywords` by hand, and run
+`etc-update` if `package.use` has it. If `=sys-power/centurion-9999` is in your `package.accept_keywords`,
+it still wins over the release; remove that line to get releases.
+
+Some packages, such as `media-gfx/vk-hdr-layer`, also need `~amd64` versions of packages from `::gentoo`. Portage
+names them.
 
 ## Priority
 
@@ -71,7 +86,7 @@ of `games-util/mangohud`, that one is used.
 
 ## Packages
 
-**Centurion:** `sys-power/centurion`, `sys-power/centurion-experimental`
+**Centurion:** `sys-power/centurion`, `sys-power/centurion-dev`
 
 **Dependencies of Centurion:** the table above
 
